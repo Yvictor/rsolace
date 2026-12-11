@@ -1328,7 +1328,7 @@ mod tests {
 
         // Create SolMsg in one thread
         let handle = thread::spawn(move || {
-            let mut msg = SolMsgBuilder::new()
+            let msg = SolMsgBuilder::new()
                 .with_topic("test/topic")
                 .with_correlation_id("test-corr-id")
                 .with_binary_attachment(b"test data".to_vec())
