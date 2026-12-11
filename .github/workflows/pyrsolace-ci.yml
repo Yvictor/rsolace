@@ -19,6 +19,27 @@ permissions:
   contents: read
 
 jobs:
+  # Rust tests against the Solace C API 7.33.2.3 that build.rs downloads from
+  # the 0.0.0 release; OpenSSL 3 comes from openssl-sys (vendored, openssl-src).
+  rust-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+      - name: Install build deps (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y perl make libclang-dev
+      - name: Test
+        run: cargo test -p rsolace-sys -p rsolace
+      - name: Linked Solace C API version
+        run: cargo run -p rsolace-sys --example version
+
   linux:
     runs-on: ubuntu-22.04
     strategy:
@@ -36,6 +57,9 @@ jobs:
         uses: KyleMayes/install-llvm-action@v2
         with:
           version: "10.0"
+      # openssl-src 300 (OpenSSL 3) Configure needs a full perl and make.
+      - name: Install OpenSSL build deps
+        run: sudo apt-get update && sudo apt-get install -y perl make
       - name: Install maturin
         run: |
           pip install maturin[zig]
@@ -91,7 +115,8 @@ jobs:
           githubToken: ${{ github.token }}
           install: |
             apt update
-            apt install -y libclang-dev build-essential curl
+            # perl (not just perl-base) + make: openssl-src 300 Configure
+            apt install -y libclang-dev build-essential curl perl make
             curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain stable -y
             echo 'source $HOME/.cargo/env' >> $HOME/.bashrc
             curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -129,6 +154,12 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: ${{ matrix.target }}
+      # openssl-src needs a native Windows perl (Strawberry, preinstalled on
+      # windows-latest) ahead of the MSYS perl shipped with Git.
+      - name: Prefer Strawberry Perl
+        shell: pwsh
+        run: |
+          "C:\Strawberry\perl\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Build wheels
         uses: PyO3/maturin-action@v1
         with:

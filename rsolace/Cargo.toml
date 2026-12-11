@@ -1,6 +1,6 @@
 [package]
 name = "rsolace"
-version = "0.3.16"
+version = "0.4.0"
 edition = "2021"
 description = "Solace bindings for the Rust"
 keywords = ["solace"]
@@ -15,7 +15,7 @@ chrono = "0.4.26"
 kanal = { git = "https://github.com/Yvictor/kanal", tag = "v0.1.3", optional = true }
 dashmap = "5.4.0"
 enum_primitive = "0.1.1"
-rsolace-sys = { version = "0.2.1", path = "../rsolace-sys" }
+rsolace-sys = { version = "0.3.0", path = "../rsolace-sys", default-features = false }
 snafu = { version = "0.7.4", features = ["rust_1_46"]}
 tokio = { version = "1.28.2", optional = true}
 tracing = "0.1"
@@ -27,7 +27,11 @@ rstest = "0.17.0"
 tokio = { version = "1.28.2", features = ["full"] }
 
 [features]
-default = ["channel", "tokio"]
+default = ["channel", "tokio", "openssl-vendored"]
 raw = []
 channel = ["dep:kanal"]
 tokio = ["dep:tokio"]
+# OpenSSL selection, forwarded to rsolace-sys (see rsolace-sys/Cargo.toml).
+openssl = ["rsolace-sys/openssl"]
+openssl-vendored = ["rsolace-sys/openssl-vendored"]
+bundled-openssl = ["rsolace-sys/bundled-openssl"]

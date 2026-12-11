@@ -189,9 +189,16 @@ msg = await async_receiver.recv()
 
 ### Prerequisites
 
-1. **Solace Client Library**: Download `solclient-7.25.0.10.tar.gz`
-2. **Rust**: 1.70+ with `cargo`
-3. **Python**: 3.7+ (for Python bindings)
+1. **Solace C API 7.33.2.3**: downloaded automatically by the build from the [`0.0.0` release](https://github.com/Yvictor/rsolace/releases/tag/0.0.0). To build offline or from another location, set one of:
+   - `SOLCLIENT_DIR=/path/to/solclient-7.33.2.3` - an extracted package (the directory holding `include/` and `lib/`)
+   - `SOLCLIENT_URL_BASE=https://host/path` - the build fetches `<base>/<package>.tar.gz`; optional `SOLCLIENT_AUTH_HEADER="PRIVATE-TOKEN: <token>"` (sent only to `SOLCLIENT_URL_BASE`, never printed)
+
+   Packages per target: `solclient_Darwin-universal2_opt_7.33.2.3.tar.gz` (macOS), `solclient_ios_opt_7.33.2.3.tar.gz`, `solclient_Linux26-x86_64_opt_7.33.2.3.tar.gz`, `solclient_Linux-aarch64_opt_7.33.2.3.tar.gz`, `solclient_Linux_musl-x86_64_opt_7.33.2.3.tar.gz`, `solclient_Win_vs2015_7.33.2.3.tar.gz`.
+2. **OpenSSL**: by default (`openssl-vendored`) OpenSSL 3 is built by `openssl-sys` and shared with any other `openssl-sys` user in the binary, so there is a single OpenSSL. `bundled-openssl` (with `default-features = false`) links the OpenSSL shipped in the Solace package instead (macOS/iOS only). Building vendored OpenSSL needs `perl` and `make` (Strawberry Perl on Windows).
+3. **libclang** for bindgen.
+4. **Rust**: 1.70+ with `cargo`
+5. **Python**: 3.7+ (for Python bindings)
+
 
 ### Rust Library
 
