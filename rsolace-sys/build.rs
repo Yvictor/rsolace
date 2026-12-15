@@ -33,6 +33,7 @@
 //   OpenSSL weakly and would otherwise fall back to dlopen.
 
 use std::env;
+use std::hash::{Hash, Hasher};
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
@@ -168,11 +169,28 @@ fn locate_solclient(platform: Platform, out_dir: &Path) -> PathBuf {
         Ok(base) => (base, true, ENV_URL_BASE),
         Err(_) => (DEFAULT_URL_BASE.to_string(), false, "default download"),
     };
-    let url = format!("{}/{}", base.trim_end_matches('/'), name);
+    let mut url = reqwest::Url::parse(&base)
+        .unwrap_or_else(|_| panic!("rsolace-sys: invalid {ENV_URL_BASE}"));
+    if !matches!(url.scheme(), "http" | "https") {
+        panic!("rsolace-sys: {ENV_URL_BASE} must use HTTP or HTTPS");
+    }
+    url.path_segments_mut()
+        .unwrap_or_else(|_| panic!("rsolace-sys: invalid {ENV_URL_BASE}"))
+        .pop_if_empty()
+        .push(&name);
+    url.set_fragment(None);
+    // Keep cache invalidation sensitive to URL changes without storing credentials.
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    url.hash(&mut hasher);
+    let cache_key = hasher.finish().to_le_bytes();
     let dest = out_dir.join(format!("solclient-{SOLCLIENT_VERSION}"));
     let marker = dest.join(".rsolace-extracted");
-    if std::fs::read(&marker).ok().as_deref() != Some(url.as_bytes()) {
-        let bytes = download(&url, use_auth);
+    if std::fs::read(&marker).ok().as_deref() != Some(&cache_key[..]) {
+        let mut display_url = url.clone();
+        display_url.set_query(None);
+        display_url.set_password(None).expect("expected a URL with a host");
+        display_url.set_username("").expect("expected a URL with a host");
+        let bytes = download(url, &display_url, use_auth);
         // Keep the tarball next to the extracted tree for inspection (checksums).
         std::fs::write(out_dir.join(&name), &bytes).unwrap();
         if dest.exists() {
@@ -180,11 +198,11 @@ fn locate_solclient(platform: Platform, out_dir: &Path) -> PathBuf {
         }
         extract_tar_gz(&bytes, &dest).unwrap_or_else(|e| {
             panic!(
-                "rsolace-sys: extracting {url} failed: {e}. Set {ENV_DIR} to an extracted \
+                "rsolace-sys: extracting {display_url} failed: {e}. Set {ENV_DIR} to an extracted \
                  package or {ENV_URL_BASE} to another location of {name}."
             )
         });
-        std::fs::write(&marker, url.as_bytes()).unwrap();
+        std::fs::write(&marker, cache_key).unwrap();
     }
     check_solclient_dir(&dest, source);
     dest
@@ -201,14 +219,13 @@ fn check_solclient_dir(dir: &Path, source: &str) {
     }
 }
 
-fn download(url: &str, use_auth: bool) -> Vec<u8> {
-    // The URL is printed (it carries no credentials); the auth header never is.
-    println!("rsolace-sys: downloading {url}");
+fn download(request_url: reqwest::Url, display_url: &reqwest::Url, use_auth: bool) -> Vec<u8> {
+    println!("rsolace-sys: downloading {display_url}");
     let client = reqwest::blocking::Client::builder()
         .timeout(std::time::Duration::from_secs(60 * 5))
         .build()
         .unwrap();
-    let mut req = client.get(url);
+    let mut req = client.get(request_url);
     if let (true, Ok(h)) = (use_auth, env::var(ENV_AUTH_HEADER)) {
         let (name, value) = h.split_once(':').unwrap_or_else(|| {
             panic!("rsolace-sys: {ENV_AUTH_HEADER} must look like \"Name: value\"")
@@ -220,14 +237,14 @@ fn download(url: &str, use_auth: bool) -> Vec<u8> {
     }
     let resp = req
         .send()
-        .unwrap_or_else(|e| panic!("rsolace-sys: request to {url} failed: {}", e.without_url()));
+        .unwrap_or_else(|e| panic!("rsolace-sys: request to {display_url} failed: {}", e.without_url()));
     let status = resp.status();
     if !status.is_success() {
-        panic!("rsolace-sys: GET {url} returned HTTP {status}");
+        panic!("rsolace-sys: GET {display_url} returned HTTP {status}");
     }
     let bytes = resp
         .bytes()
-        .unwrap_or_else(|e| panic!("rsolace-sys: reading {url} failed: {}", e.without_url()));
+        .unwrap_or_else(|e| panic!("rsolace-sys: reading {display_url} failed: {}", e.without_url()));
     println!("rsolace-sys: downloaded {} bytes", bytes.len());
     bytes.to_vec()
 }
