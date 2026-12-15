@@ -1,5 +1,5 @@
 /target
-solclient-7.25.0.10
+solclient-*/
 .env
 
 .DS_Store

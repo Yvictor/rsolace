@@ -189,9 +189,36 @@ msg = await async_receiver.recv()
 
 ### Prerequisites
 
-1. **Solace Client Library**: Download `solclient-7.25.0.10.tar.gz`
-2. **Rust**: 1.70+ with `cargo`
-3. **Python**: 3.7+ (for Python bindings)
+1. **Solace C API 7.33.2.3**: downloaded automatically by the build from the [`0.0.0` release](https://github.com/Yvictor/rsolace/releases/tag/0.0.0). To build offline or from another location, set one of:
+   - `SOLCLIENT_DIR=/path/to/solclient-7.33.2.3` - an extracted package (the directory holding `include/` and `lib/`)
+   - `SOLCLIENT_URL_BASE=https://host/path` - the build fetches `<base>/<package>.tar.gz`; optional `SOLCLIENT_AUTH_HEADER="PRIVATE-TOKEN: <token>"` (sent only to `SOLCLIENT_URL_BASE`, never printed)
+
+   Packages per target: `solclient_Darwin-universal2_opt_7.33.2.3.tar.gz` (macOS), `solclient_ios_opt_7.33.2.3.tar.gz`, `solclient_Linux26-x86_64_opt_7.33.2.3.tar.gz`, `solclient_Linux-aarch64_opt_7.33.2.3.tar.gz`, `solclient_Linux_musl-x86_64_opt_7.33.2.3.tar.gz`, `solclient_Win_vs2015_7.33.2.3.tar.gz`.
+2. **OpenSSL**: by default (`openssl-vendored`) OpenSSL 3 is built by `openssl-sys` and shared with any other `openssl-sys` user in the binary, so there is a single OpenSSL. `bundled-openssl` (with `default-features = false`) links the OpenSSL shipped in the Solace package instead (macOS/iOS only). Building vendored OpenSSL needs `perl` and `make` (Strawberry Perl on Windows).
+3. **libclang** for bindgen.
+4. **Rust**: 1.70+ with `cargo`
+5. **Python**: 3.7+ (for Python bindings)
+
+**Upgrading from rsolace 0.3.x to 0.4.0**
+
+With `default-features = false`, rsolace no longer enables OpenSSL automatically.
+Choose `openssl-vendored`, `openssl` (configured through `openssl-sys`), or
+`bundled-openssl` (macOS and iOS only). Apple targets require a provider at
+link time. On Linux and Windows you can omit all three if you supply libssl 3
+at runtime for TLS (`libssl.so.3` or `libssl-3.dll`, respectively).
+
+
+### iOS
+
+The 7.33.2.3 iOS archive includes arm64 for devices (`aarch64-apple-ios`) and
+x86_64 for the Intel simulator (`x86_64-apple-ios`). CI links the version example for both targets
+with each OpenSSL option. The bundled x86_64 OpenSSL libraries require an
+iOS Simulator deployment target of 15.0 or later. `rsolace-sys` links the Foundation
+framework for the Solace logging wrapper (`NSLog`).
+
+The archive has no arm64 simulator slice (`aarch64-apple-ios-sim`).
+For Apple Silicon simulators, use the Mobile project's separate
+`solace_arm64_sim.py` workflow.
 
 ### Rust Library
 

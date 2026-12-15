@@ -5,7 +5,7 @@ use super::solmsg::{SolMsg, SolMsgError};
 pub use super::solprops::SessionProps;
 use super::types::{
     ErrorInfo, SolClientCacheRequestFlags, SolClientLogLevel, SolClientReturnCode,
-    SolClientSessionEvent, SolClientSubscribeFlags,
+    SolClientSessionCapability, SolClientSessionEvent, SolClientSubscribeFlags,
 };
 use super::utils::ConvertToCString;
 use dashmap::DashMap;
@@ -643,6 +643,148 @@ impl SolClient {
         }
     }
 
+    /// Returns the SDK's boolean capability check for the connected session.
+    /// For numeric capabilities such as `MaxGuaranteedMsgSize`, this only
+    /// checks whether the capability is set. Use `solClient_session_getCapability`
+    /// in the C API to read the actual limit.
+    pub fn is_capable(&self, capability: SolClientSessionCapability) -> bool {
+        unsafe {
+            !self.inner().session_p.is_null()
+                && rsolace_sys::solClient_session_isCapable(
+                    self.inner().session_p,
+                    capability.as_ptr(),
+                ) != 0
+        }
+    }
+
+    fn validate_on_behalf_subscribe_flag(flag: SolClientSubscribeFlags) -> bool {
+        matches!(
+            flag,
+            SolClientSubscribeFlags::WaitForConfirm | SolClientSubscribeFlags::RequestConfirm
+        )
+    }
+
+    /// Add a Topic subscription on behalf of another client by client name.
+    ///
+    /// This wraps `solClient_session_endpointTopicSubscribe()` with
+    /// `SOLCLIENT_ENDPOINT_PROP_CLIENT_NAME`. Subscriptions added this way are
+    /// owned by the target client Session and are not reapplied from this
+    /// Session's subscription cache after reconnect. When using
+    /// `RequestConfirm`, pass a non-zero `correlation_tag` to identify the
+    /// asynchronous confirmation event. Call
+    /// `is_capable(SolClientSessionCapability::SubscriptionManager)`
+    /// first if the caller wants a
+    /// local capability check before issuing the request.
+    pub fn endpoint_subscribe(
+        &self,
+        client_name: &str,
+        flag: SolClientSubscribeFlags,
+        topic: &str,
+        correlation_tag: Option<usize>,
+    ) -> SolClientReturnCode {
+        if !Self::validate_on_behalf_subscribe_flag(flag) {
+            return SolClientReturnCode::Fail;
+        }
+
+        let client_name = match CString::new(client_name) {
+            Ok(client_name) => client_name,
+            Err(_) => return SolClientReturnCode::Fail,
+        };
+        let topic = match CString::new(topic) {
+            Ok(topic) => topic,
+            Err(_) => return SolClientReturnCode::Fail,
+        };
+        let mut endpoint_props: [*const c_char; 5] = [
+            rsolace_sys::SOLCLIENT_ENDPOINT_PROP_ID.as_ptr() as *const c_char,
+            rsolace_sys::SOLCLIENT_ENDPOINT_PROP_CLIENT_NAME.as_ptr() as *const c_char,
+            rsolace_sys::SOLCLIENT_ENDPOINT_PROP_NAME.as_ptr() as *const c_char,
+            client_name.as_ptr(),
+            null(),
+        ];
+        let correlation_tag = correlation_tag.map_or(null_mut(), |tag| tag as *mut c_void);
+
+        unsafe {
+            let rt_code = rsolace_sys::solClient_session_endpointTopicSubscribe(
+                endpoint_props.as_mut_ptr(),
+                self.inner().session_p,
+                flag as rsolace_sys::solClient_subscribeFlags_t,
+                topic.as_ptr(),
+                correlation_tag,
+            );
+            SolClientReturnCode::from_i32(rt_code).unwrap()
+        }
+    }
+
+    /// Remove a Topic subscription previously added on behalf of another client.
+    ///
+    /// This wraps `solClient_session_endpointTopicUnsubscribe()` with
+    /// `SOLCLIENT_ENDPOINT_PROP_CLIENT_NAME`. When using `RequestConfirm`,
+    /// pass a non-zero `correlation_tag` to identify the asynchronous
+    /// confirmation event. Call `is_capable(SolClientSessionCapability::SubscriptionManager)`
+    /// first
+    /// if the caller wants a local capability check before issuing the request.
+    pub fn endpoint_unsubscribe(
+        &self,
+        client_name: &str,
+        flag: SolClientSubscribeFlags,
+        topic: &str,
+        correlation_tag: Option<usize>,
+    ) -> SolClientReturnCode {
+        if !Self::validate_on_behalf_subscribe_flag(flag) {
+            return SolClientReturnCode::Fail;
+        }
+
+        let client_name = match CString::new(client_name) {
+            Ok(client_name) => client_name,
+            Err(_) => return SolClientReturnCode::Fail,
+        };
+        let topic = match CString::new(topic) {
+            Ok(topic) => topic,
+            Err(_) => return SolClientReturnCode::Fail,
+        };
+        let mut endpoint_props: [*const c_char; 5] = [
+            rsolace_sys::SOLCLIENT_ENDPOINT_PROP_ID.as_ptr() as *const c_char,
+            rsolace_sys::SOLCLIENT_ENDPOINT_PROP_CLIENT_NAME.as_ptr() as *const c_char,
+            rsolace_sys::SOLCLIENT_ENDPOINT_PROP_NAME.as_ptr() as *const c_char,
+            client_name.as_ptr(),
+            null(),
+        ];
+        let correlation_tag = correlation_tag.map_or(null_mut(), |tag| tag as *mut c_void);
+
+        unsafe {
+            let rt_code = rsolace_sys::solClient_session_endpointTopicUnsubscribe(
+                endpoint_props.as_mut_ptr(),
+                self.inner().session_p,
+                flag as rsolace_sys::solClient_subscribeFlags_t,
+                topic.as_ptr(),
+                correlation_tag,
+            );
+            SolClientReturnCode::from_i32(rt_code).unwrap()
+        }
+    }
+
+    /// Topic-first convenience wrapper for [`Self::endpoint_subscribe`].
+    pub fn subscribe_for_client(
+        &self,
+        topic: &str,
+        client_name: &str,
+        flag: SolClientSubscribeFlags,
+        correlation_tag: Option<usize>,
+    ) -> SolClientReturnCode {
+        self.endpoint_subscribe(client_name, flag, topic, correlation_tag)
+    }
+
+    /// Topic-first convenience wrapper for [`Self::endpoint_unsubscribe`].
+    pub fn unsubscribe_for_client(
+        &self,
+        topic: &str,
+        client_name: &str,
+        flag: SolClientSubscribeFlags,
+        correlation_tag: Option<usize>,
+    ) -> SolClientReturnCode {
+        self.endpoint_unsubscribe(client_name, flag, topic, correlation_tag)
+    }
+
     pub fn send_msg(&self, msg: &SolMsg) -> SolClientReturnCode {
         let rt_code = unsafe {
             rsolace_sys::solClient_session_sendMsg(self.inner().session_p, msg.get_ptr())
@@ -1130,6 +1272,38 @@ unsafe impl Sync for SolClient {}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn endpoint_subscriptions_reject_invalid_inputs_offline() {
+        use SolClientSubscribeFlags::{LocalDispatchOnly, RequestConfirm, WaitForConfirm};
+
+        let client = SolClient::new(SolClientLogLevel::Notice).unwrap();
+        assert!(!client.is_capable(SolClientSessionCapability::SubscriptionManager));
+        for (name, flag, topic, tag) in [
+            ("client", LocalDispatchOnly, "topic", None),
+            ("cli\0ent", RequestConfirm, "topic", Some(17)),
+            ("client", WaitForConfirm, "to\0pic", None),
+        ] {
+            for call in [
+                SolClient::endpoint_subscribe,
+                SolClient::endpoint_unsubscribe,
+            ] {
+                assert_eq!(
+                    call(&client, name, flag, topic, tag),
+                    SolClientReturnCode::Fail
+                );
+            }
+            for call in [
+                SolClient::subscribe_for_client,
+                SolClient::unsubscribe_for_client,
+            ] {
+                assert_eq!(
+                    call(&client, topic, name, flag, tag),
+                    SolClientReturnCode::Fail
+                );
+            }
+        }
+    }
 
     #[test]
     fn test_destroy_session_on_null_session() {
