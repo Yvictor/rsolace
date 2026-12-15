@@ -1274,6 +1274,38 @@ mod tests {
     use super::*;
 
     #[test]
+    fn endpoint_subscriptions_reject_invalid_inputs_offline() {
+        use SolClientSubscribeFlags::{LocalDispatchOnly, RequestConfirm, WaitForConfirm};
+
+        let client = SolClient::new(SolClientLogLevel::Notice).unwrap();
+        assert!(!client.is_capable(SolClientSessionCapability::SubscriptionManager));
+        for (name, flag, topic, tag) in [
+            ("client", LocalDispatchOnly, "topic", None),
+            ("cli\0ent", RequestConfirm, "topic", Some(17)),
+            ("client", WaitForConfirm, "to\0pic", None),
+        ] {
+            for call in [
+                SolClient::endpoint_subscribe,
+                SolClient::endpoint_unsubscribe,
+            ] {
+                assert_eq!(
+                    call(&client, name, flag, topic, tag),
+                    SolClientReturnCode::Fail
+                );
+            }
+            for call in [
+                SolClient::subscribe_for_client,
+                SolClient::unsubscribe_for_client,
+            ] {
+                assert_eq!(
+                    call(&client, topic, name, flag, tag),
+                    SolClientReturnCode::Fail
+                );
+            }
+        }
+    }
+
+    #[test]
     fn test_destroy_session_on_null_session() {
         let mut client = SolClient::new(SolClientLogLevel::Notice).unwrap();
         // session_p starts null — destroy_session should be a no-op
