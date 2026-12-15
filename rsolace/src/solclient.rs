@@ -674,11 +674,11 @@ impl SolClient {
     /// asynchronous confirmation event. Call
     /// `has_subscription_manager_capability()` first if the caller wants a
     /// local capability check before issuing the request.
-    pub fn subscribe_on_behalf_of_client(
+    pub fn endpoint_subscribe(
         &self,
         client_name: &str,
-        topic: &str,
         flag: SolClientSubscribeFlags,
+        topic: &str,
         correlation_tag: Option<usize>,
     ) -> SolClientReturnCode {
         if !Self::validate_on_behalf_subscribe_flag(flag) {
@@ -721,11 +721,11 @@ impl SolClient {
     /// pass a non-zero `correlation_tag` to identify the asynchronous
     /// confirmation event. Call `has_subscription_manager_capability()` first
     /// if the caller wants a local capability check before issuing the request.
-    pub fn unsubscribe_on_behalf_of_client(
+    pub fn endpoint_unsubscribe(
         &self,
         client_name: &str,
-        topic: &str,
         flag: SolClientSubscribeFlags,
+        topic: &str,
         correlation_tag: Option<usize>,
     ) -> SolClientReturnCode {
         if !Self::validate_on_behalf_subscribe_flag(flag) {

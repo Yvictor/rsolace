@@ -1902,31 +1902,31 @@ impl Client {
         self.solclient.has_subscription_manager_capability()
     }
 
-    #[pyo3(signature = (client_name, topic, flag, correlation_tag=None))]
-    fn subscribe_on_behalf_of_client(
+    #[pyo3(signature = (client_name, flag, topic, correlation_tag=None))]
+    fn endpoint_subscribe(
         &mut self,
         client_name: &str,
-        topic: &str,
         flag: SubscribeFlag,
+        topic: &str,
         correlation_tag: Option<usize>,
     ) -> ReturnCode {
         ReturnCode(
             self.solclient
-                .subscribe_on_behalf_of_client(client_name, topic, flag.0, correlation_tag),
+                .endpoint_subscribe(client_name, flag.0, topic, correlation_tag),
         )
     }
 
-    #[pyo3(signature = (client_name, topic, flag, correlation_tag=None))]
-    fn unsubscribe_on_behalf_of_client(
+    #[pyo3(signature = (client_name, flag, topic, correlation_tag=None))]
+    fn endpoint_unsubscribe(
         &mut self,
         client_name: &str,
-        topic: &str,
         flag: SubscribeFlag,
+        topic: &str,
         correlation_tag: Option<usize>,
     ) -> ReturnCode {
         ReturnCode(
             self.solclient
-                .unsubscribe_on_behalf_of_client(client_name, topic, flag.0, correlation_tag),
+                .endpoint_unsubscribe(client_name, flag.0, topic, correlation_tag),
         )
     }
 

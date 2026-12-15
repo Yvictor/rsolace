@@ -226,18 +226,18 @@ class Client:
     def unsubscribe_ext(self, topic: str, flag: SubscribeFlag) -> ReturnCode: ...
     def is_capable(self, capability: SessionCapability) -> bool: ...
     def has_subscription_manager_capability(self) -> bool: ...
-    def subscribe_on_behalf_of_client(
+    def endpoint_subscribe(
         self,
         client_name: str,
-        topic: str,
         flag: SubscribeFlag,
+        topic: str,
         correlation_tag: Optional[int] = None,
     ) -> ReturnCode: ...
-    def unsubscribe_on_behalf_of_client(
+    def endpoint_unsubscribe(
         self,
         client_name: str,
-        topic: str,
         flag: SubscribeFlag,
+        topic: str,
         correlation_tag: Optional[int] = None,
     ) -> ReturnCode: ...
     def send_msg(self, msg: Msg) -> ReturnCode: ...
