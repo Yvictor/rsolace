@@ -1898,10 +1898,6 @@ impl Client {
         self.solclient.is_capable(capability.0)
     }
 
-    fn has_subscription_manager_capability(&self) -> bool {
-        self.solclient.has_subscription_manager_capability()
-    }
-
     #[pyo3(signature = (client_name, flag, topic, correlation_tag=None))]
     fn endpoint_subscribe(
         &mut self,

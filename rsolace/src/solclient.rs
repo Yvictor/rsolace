@@ -653,10 +653,6 @@ impl SolClient {
         }
     }
 
-    pub fn has_subscription_manager_capability(&self) -> bool {
-        self.is_capable(SolClientSessionCapability::SubscriptionManager)
-    }
-
     fn validate_on_behalf_subscribe_flag(flag: SolClientSubscribeFlags) -> bool {
         matches!(
             flag,
@@ -672,7 +668,8 @@ impl SolClient {
     /// Session's subscription cache after reconnect. When using
     /// `RequestConfirm`, pass a non-zero `correlation_tag` to identify the
     /// asynchronous confirmation event. Call
-    /// `has_subscription_manager_capability()` first if the caller wants a
+    /// `is_capable(SolClientSessionCapability::SubscriptionManager)`
+    /// first if the caller wants a
     /// local capability check before issuing the request.
     pub fn endpoint_subscribe(
         &self,
@@ -719,7 +716,8 @@ impl SolClient {
     /// This wraps `solClient_session_endpointTopicUnsubscribe()` with
     /// `SOLCLIENT_ENDPOINT_PROP_CLIENT_NAME`. When using `RequestConfirm`,
     /// pass a non-zero `correlation_tag` to identify the asynchronous
-    /// confirmation event. Call `has_subscription_manager_capability()` first
+    /// confirmation event. Call `is_capable(SolClientSessionCapability::SubscriptionManager)`
+    /// first
     /// if the caller wants a local capability check before issuing the request.
     pub fn endpoint_unsubscribe(
         &self,
