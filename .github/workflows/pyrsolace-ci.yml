@@ -225,7 +225,7 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [linux, windows, macos, linux-arm]
+    needs: [linux, windows, macos, linux-arm, rust-test, ios]
     steps:
       - uses: actions/download-artifact@v4
         with:
