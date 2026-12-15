@@ -200,6 +200,18 @@ msg = await async_receiver.recv()
 5. **Python**: 3.7+ (for Python bindings)
 
 
+### iOS
+
+The 7.33.2.3 iOS archive includes arm64 for devices (`aarch64-apple-ios`) and
+x86_64 for the Intel simulator (`x86_64-apple-ios`). CI builds both targets
+with each OpenSSL option. The bundled x86_64 OpenSSL libraries require an
+iOS Simulator deployment target of 15.0 or later. Link the Foundation
+framework in the final app for the Solace logging wrapper (`NSLog`).
+
+The archive has no arm64 simulator slice (`aarch64-apple-ios-sim`).
+For Apple Silicon simulators, use the Mobile project's separate
+`solace_arm64_sim.py` workflow.
+
 ### Rust Library
 
 ```bash

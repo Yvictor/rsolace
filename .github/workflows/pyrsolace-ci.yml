@@ -42,6 +42,29 @@ jobs:
       - name: Linked Solace C API version
         run: cargo run -p rsolace-sys --example version
 
+  ios:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-apple-ios, x86_64-apple-ios]
+    env:
+      # The bundled x86_64 OpenSSL libraries target iOS Simulator 15.0.
+      IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          target: ${{ matrix.target }}
+          rustflags: ""
+      - name: Build with vendored OpenSSL
+        run: cargo build -p rsolace-sys -p rsolace --target ${{ matrix.target }}
+      - name: Build with bundled OpenSSL
+        run: >-
+          cargo build -p rsolace-sys -p rsolace --target ${{ matrix.target }}
+          --no-default-features --features rsolace/channel,rsolace/tokio,bundled-openssl
+
   linux:
     runs-on: ubuntu-22.04
     strategy:
