@@ -298,6 +298,8 @@ fn link_solclient(platform: Platform, target_arch: &str, lib_dir: &Path, link_di
                 &link_dir.join("libsolclient.a"),
             );
             println!("cargo:rustc-link-lib=static=solclient");
+            // The iOS logging wrapper uses NSLog and NSObject.
+            println!("cargo:rustc-link-lib=framework=Foundation");
         }
         _ => {
             stage(&lib_dir.join("libsolclient.a"), link_dir, "libsolclient.a");

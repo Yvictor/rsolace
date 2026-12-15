@@ -58,11 +58,11 @@ jobs:
           toolchain: stable
           target: ${{ matrix.target }}
           rustflags: ""
-      - name: Build with vendored OpenSSL
-        run: cargo build -p rsolace-sys -p rsolace --target ${{ matrix.target }}
-      - name: Build with bundled OpenSSL
+      - name: Build libraries and link version with vendored OpenSSL
+        run: cargo build -p rsolace-sys -p rsolace --lib --example version --target ${{ matrix.target }}
+      - name: Build libraries and link version with bundled OpenSSL
         run: >-
-          cargo build -p rsolace-sys -p rsolace --target ${{ matrix.target }}
+          cargo build -p rsolace-sys -p rsolace --lib --example version --target ${{ matrix.target }}
           --no-default-features --features rsolace/channel,rsolace/tokio,bundled-openssl
 
   linux:
