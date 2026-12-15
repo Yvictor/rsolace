@@ -113,6 +113,8 @@ def init_tracing_logger(
 class Event:
     info: str
     response_code: int
+    @property
+    def correlation_tag(self) -> Optional[int]: ...
     session_event: SessionEvent
     def get_session_event_string(self) -> str: ...
 

@@ -968,6 +968,12 @@ impl Event {
         self.0.info.clone()
     }
 
+    /// Non-zero request tag from the confirmation event, if supplied.
+    #[getter]
+    fn correlation_tag(&self) -> Option<usize> {
+        self.0.correlation_tag
+    }
+
     #[getter]
     fn response_code(&self) -> u32 {
         self.0.response_code
