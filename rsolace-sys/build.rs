@@ -328,6 +328,7 @@ fn link_openssl(
                      `openssl-vendored` (default), `openssl` or `bundled-openssl`."
                 );
             }
+            println!("cargo:warning=rsolace-sys: no OpenSSL feature enabled. TLS requires libssl 3 at runtime (libssl.so.3 on Linux or libssl-3.dll on Windows).");
             return;
         }
         SslMode::OpensslSys => {

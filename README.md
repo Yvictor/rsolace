@@ -199,6 +199,14 @@ msg = await async_receiver.recv()
 4. **Rust**: 1.70+ with `cargo`
 5. **Python**: 3.7+ (for Python bindings)
 
+**Upgrading from rsolace 0.3.x to 0.4.0**
+
+With `default-features = false`, rsolace no longer enables OpenSSL automatically.
+Choose `openssl-vendored`, `openssl` (configured through `openssl-sys`), or
+`bundled-openssl` (macOS and iOS only). Apple targets require a provider at
+link time. On Linux and Windows you can omit all three if you supply libssl 3
+at runtime for TLS (`libssl.so.3` or `libssl-3.dll`, respectively).
+
 
 ### iOS
 
