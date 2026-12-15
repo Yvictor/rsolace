@@ -915,7 +915,12 @@ impl SessionCapability {
     fn CutThrough() -> Self { SessionCapability(SolClientSessionCapability::CutThrough) }
 
     #[getter]
-    fn value(&self) -> String { format!("{:?}", self.0) }
+    fn value(&self) -> &'static str {
+        // SAFETY: Every capability points to a static, NUL-terminated SDK constant.
+        unsafe { std::ffi::CStr::from_ptr(self.0.as_ptr()) }
+            .to_str()
+            .expect("SolClient capability names are ASCII")
+    }
 
     fn __str__(&self) -> String { format!("{:?}", self.0) }
 
