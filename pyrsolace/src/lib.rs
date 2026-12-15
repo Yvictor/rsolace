@@ -900,6 +900,14 @@ impl SessionCapability {
 
     #[classattr]
     #[allow(non_snake_case)]
+    fn AdAppAckFailed() -> Self { SessionCapability(SolClientSessionCapability::AdAppAckFailed) }
+
+    #[classattr]
+    #[allow(non_snake_case)]
+    fn VarLenExtParam() -> Self { SessionCapability(SolClientSessionCapability::VarLenExtParam) }
+
+    #[classattr]
+    #[allow(non_snake_case)]
     fn AdCtrlVersionMin() -> Self { SessionCapability(SolClientSessionCapability::AdCtrlVersionMin) }
 
     #[classattr]
@@ -1905,6 +1913,10 @@ impl Client {
         ReturnCode(self.solclient.unsubscribe_ext(topic, flag.0))
     }
 
+    /// Returns the SDK's boolean capability check for the connected session.
+    /// For numeric capabilities such as `MaxGuaranteedMsgSize`, this only
+    /// checks whether the capability is set. Use `solClient_session_getCapability`
+    /// in the C API to read the actual limit.
     fn is_capable(&self, capability: SessionCapability) -> bool {
         self.solclient.is_capable(capability.0)
     }

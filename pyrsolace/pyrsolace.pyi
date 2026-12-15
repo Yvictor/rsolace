@@ -79,6 +79,8 @@ class SessionCapability(Enum):
     LongSelectors = "SESSION_CAPABILITY_LONG_SELECTORS"
     SharedSubscriptions = "SESSION_CAPABILITY_SHARED_SUBSCRIPTIONS"
     BrReplayErrorId = "SESSION_CAPABILITY_BR_REPLAY_ERRORID"
+    AdAppAckFailed = "SESSION_CAPABILITY_AD_APP_ACK_FAILED"
+    VarLenExtParam = "SESSION_CAPABILITY_VAR_LEN_EXT_PARAM"
     AdCtrlVersionMin = "SESSION_CAPABILITY_ADCTRL_VERSION_MIN"
     AdCtrlVersionMax = "SESSION_CAPABILITY_ADCTRL_VERSION_MAX"
     SupportsXpeSubscriptions = "SESSION_CAPABILITY_SUPPORTS_XPE_SUBSCRIPTIONS"
@@ -226,7 +228,8 @@ class Client:
     def unsubscribe(self, topic: str) -> ReturnCode: ...
     def subscribe_ext(self, topic: str, flag: SubscribeFlag) -> ReturnCode: ...
     def unsubscribe_ext(self, topic: str, flag: SubscribeFlag) -> ReturnCode: ...
-    def is_capable(self, capability: SessionCapability) -> bool: ...
+    def is_capable(self, capability: SessionCapability) -> bool:
+        """Check whether a capability is set. Numeric limits such as MaxGuaranteedMsgSize are not returned."""
     def endpoint_subscribe(
         self,
         client_name: str,

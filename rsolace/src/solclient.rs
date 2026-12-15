@@ -643,6 +643,10 @@ impl SolClient {
         }
     }
 
+    /// Returns the SDK's boolean capability check for the connected session.
+    /// For numeric capabilities such as `MaxGuaranteedMsgSize`, this only
+    /// checks whether the capability is set. Use `solClient_session_getCapability`
+    /// in the C API to read the actual limit.
     pub fn is_capable(&self, capability: SolClientSessionCapability) -> bool {
         unsafe {
             !self.inner().session_p.is_null()
