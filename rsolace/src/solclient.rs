@@ -761,6 +761,28 @@ impl SolClient {
         }
     }
 
+    /// Topic-first convenience wrapper for [`Self::endpoint_subscribe`].
+    pub fn subscribe_for_client(
+        &self,
+        topic: &str,
+        client_name: &str,
+        flag: SolClientSubscribeFlags,
+        correlation_tag: Option<usize>,
+    ) -> SolClientReturnCode {
+        self.endpoint_subscribe(client_name, flag, topic, correlation_tag)
+    }
+
+    /// Topic-first convenience wrapper for [`Self::endpoint_unsubscribe`].
+    pub fn unsubscribe_for_client(
+        &self,
+        topic: &str,
+        client_name: &str,
+        flag: SolClientSubscribeFlags,
+        correlation_tag: Option<usize>,
+    ) -> SolClientReturnCode {
+        self.endpoint_unsubscribe(client_name, flag, topic, correlation_tag)
+    }
+
     pub fn send_msg(&self, msg: &SolMsg) -> SolClientReturnCode {
         let rt_code = unsafe {
             rsolace_sys::solClient_session_sendMsg(self.inner().session_p, msg.get_ptr())

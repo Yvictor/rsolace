@@ -240,6 +240,20 @@ class Client:
         topic: str,
         correlation_tag: Optional[int] = None,
     ) -> ReturnCode: ...
+    def subscribe_for_client(
+        self,
+        topic: str,
+        client_name: str,
+        flag: SubscribeFlag,
+        correlation_tag: Optional[int] = None,
+    ) -> ReturnCode: ...
+    def unsubscribe_for_client(
+        self,
+        topic: str,
+        client_name: str,
+        flag: SubscribeFlag,
+        correlation_tag: Optional[int] = None,
+    ) -> ReturnCode: ...
     def send_msg(self, msg: Msg) -> ReturnCode: ...
     def send_multiple_msg(self, msgs: List[Msg]) -> ReturnCode: ...
     def send_cache_request(

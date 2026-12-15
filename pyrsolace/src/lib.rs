@@ -1930,6 +1930,28 @@ impl Client {
         )
     }
 
+    #[pyo3(signature = (topic, client_name, flag, correlation_tag=None))]
+    fn subscribe_for_client(
+        &mut self,
+        topic: &str,
+        client_name: &str,
+        flag: SubscribeFlag,
+        correlation_tag: Option<usize>,
+    ) -> ReturnCode {
+        self.endpoint_subscribe(client_name, flag, topic, correlation_tag)
+    }
+
+    #[pyo3(signature = (topic, client_name, flag, correlation_tag=None))]
+    fn unsubscribe_for_client(
+        &mut self,
+        topic: &str,
+        client_name: &str,
+        flag: SubscribeFlag,
+        correlation_tag: Option<usize>,
+    ) -> ReturnCode {
+        self.endpoint_unsubscribe(client_name, flag, topic, correlation_tag)
+    }
+
     fn send_msg(&mut self, msg: &Msg) -> ReturnCode {
         ReturnCode(self.solclient.send_msg(&msg.0))
     }
