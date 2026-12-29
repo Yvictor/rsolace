@@ -12,7 +12,7 @@ crate-type = ["cdylib"]
 [dependencies]
 chrono = "0.4.38"
 crossbeam = "0.8.4"
-kanal = { git = "https://github.com/Yvictor/kanal", tag = "v0.1.3" }
+kanal = { git = "https://github.com/Yvictor/kanal", rev = "a6db55b261f75a9c042cdecea8520b9cfbed0da1" }
 # once_cell = "1.19.0"
 pyo3 = { version = "0.20", features = ["extension-module", "chrono", "abi3-py37"] }
 pyo3-asyncio = { version = "0.20", features = ["tokio-runtime"] }
