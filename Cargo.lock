@@ -594,7 +594,7 @@ dependencies = [
 [[package]]
 name = "kanal"
 version = "0.1.4"
-source = "git+https://github.com/Yvictor/kanal?rev=a6db55b261f75a9c042cdecea8520b9cfbed0da1#a6db55b261f75a9c042cdecea8520b9cfbed0da1"
+source = "git+https://github.com/Yvictor/kanal?tag=v0.1.4#28774cf2cf6a950ceba9c60ad10407c601efb48b"
 dependencies = [
  "cacheguard",
  "futures-core",
@@ -919,7 +919,7 @@ dependencies = [
 
 [[package]]
 name = "pyrsolace"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "crossbeam",
@@ -1029,7 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "rsolace"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "dashmap",
